@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DROP ZONE</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140a3a;--p:#7a2cff;--y:#ffe600;--c:#00e1ff;--g:#46e84f;--r:#ff3d57;--pn:#251260;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:Rubik,system-ui,sans-serif;font-weight:500}
+body{background:radial-gradient(circle at 50% 0,#4a1fb8,transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 14px,transparent 14px 28px),var(--bg);background-attachment:fixed}
+#app{max-width:560px;margin:0 auto;padding:14px}
+.an{font-family:Anton,Impact,sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.03em}
+h1{margin:4px 0 0;font-size:38px;color:var(--y);text-shadow:3px 3px 0 var(--p),0 0 20px rgba(255,230,0,.4);transform:skew(-6deg)}
+.sub{color:var(--c);font-weight:800;letter-spacing:.15em;font-size:12px}
+.hud{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin:12px 0}
+.hud>div{background:var(--pn);border:3px solid #000;border-radius:6px;padding:6px 8px;transform:skew(-4deg);box-shadow:3px 3px 0 #000}
+.hud small{display:block;font-size:10px;color:#b9a6ff;font-weight:800;letter-spacing:.1em}
+.hud b{font:28px Anton;color:var(--y)}
+.hp{height:12px;background:#000;border:2px solid #000;margin-top:4px}.hp i{display:block;height:100%;width:100%;background:var(--g);transition:width .4s}
+.card{background:var(--pn);border:4px solid #000;border-radius:10px;box-shadow:5px 5px 0 #000;padding:16px;margin:10px 0}
+.card.bad{animation:sh .4s;background:#4a1030}.card.ok{background:#124a2a}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#q{font-size:19px;line-height:1.4;font-weight:800}
+#scene svg{width:100%;height:auto;margin-top:8px}
+.opts{display:grid;gap:10px;margin-top:14px}
+button.b{font:22px Anton,sans-serif;font-style:italic;letter-spacing:.04em;text-transform:uppercase;padding:13px;border:4px solid #000;border-radius:6px;background:var(--y);color:#000;box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left}
+button.b:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button.b.alt{background:var(--c)}button.b.dis{opacity:.5;pointer-events:none}
+button.b.rt{background:var(--g)}button.b.wr{background:var(--r);color:#fff}
+.num{display:flex;gap:8px;align-items:center;margin-top:14px}
+input{width:130px;font:30px Anton;padding:8px;border:4px solid #000;border-radius:6px;background:#fff;color:#000;text-align:center}
+#fb{margin-top:14px;font-size:15px;line-height:1.5;white-space:pre-line}
+.loot{display:inline-block;font:20px Anton;font-style:italic;padding:3px 10px;border:3px solid #000;border-radius:4px;color:#000;margin-bottom:6px}
+.fm{font-size:15px;line-height:1.7;background:#000;border:2px dashed var(--c);padding:10px;margin-top:10px;color:var(--c)}
+.ov{position:fixed;inset:0;background:rgba(10,4,30,.95);z-index:5;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px}
+.ov .card{max-width:520px;width:100%}
+.hl{color:var(--y)}.cy{color:var(--c)}
+.ov p{line-height:1.5}
+.cs{width:100%;font:22px Anton;margin:6px 0}
+</style></head><body>
+<div id="app">
+<h1 class="an">Drop Zone</h1><div class="sub" id="sub">LAST BRAIN STANDING // KINETIC &amp; POTENTIAL</div>
+<div class="hud"><div><small>PLAYERS LEFT</small><b id="pl">100</b></div><div><small>HEALTH</small><div class="hp"><i id="hp"></i></div></div><div><small>SCORE</small><b id="sc">0</b></div></div>
+<div class="card" id="card">
+<div id="q"></div><div id="scene"></div>
+<div class="hp" id="tm" style="display:none;height:16px;margin-top:10px"><i id="tmi" style="background:var(--r)"></i></div><div class="opts" id="opts"></div>
+<div class="num" id="num" style="display:none"><input id="in" inputmode="decimal" autocomplete="off" placeholder="?"><b id="un" class="an" style="font-size:26px"></b><button class="b" onclick="lock()">LOCK IN</button></div>
+<div id="fb"></div>
+<div class="opts"><button class="b alt" id="nx" style="display:none" onclick="nextQ()">NEXT ▶</button></div>
+</div>
+<button class="b alt" style="font-size:16px;padding:8px 14px" onclick="$('fm').style.display=$('fm').style.display=='none'?'block':'none'">📋 LOADOUT (FORMULAS)</button> <button class="b alt" style="font-size:16px;padding:8px 14px" onclick="VOICE=!VOICE;this.textContent=VOICE?'🔊 VOICE ON':'🔇 VOICE OFF';if(!VOICE)stopAll()">🔊 VOICE ON</button>
+<div class="fm" id="fm" style="display:none">PE (stored) = m × g × h &nbsp;(g = 10)<br>KE (motion) = ½ × m × v²<br>m = mass (kg), h = height (m), v = speed (m/s)<br>Energy is measured in Joules (J)</div>
+</div>
+<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<script>
+const $=i=>document.getElementById(i),R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[R(0,a.length-1)];
+const LEFT=[100,72,51,36,25,17,11,6,3,2,1],RAR=[["COMMON","#bfbfbf"],["RARE","#4aa3ff"],["EPIC","#c05cff"],["LEGENDARY","#ffb300"]];
+let S,Q,ac,best=0;try{best=+localStorage.getItem('dz_best')||0}catch(e){}
+function beep(f,d,t){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const MC=[
+["A glider hangs at the very top of its climb, barely moving. Its energy is mostly…",["Potential (stored)","Kinetic (motion)","No energy at all"],"At the peak it is high up and slow, so it is mostly stored potential energy."],
+["You jump off a tower. As you fall, what happens?",["PE goes down, KE goes up","PE goes up, KE goes down","Both go up"],"Falling turns stored height energy (PE) into motion energy (KE)."],
+["Two players sprint at the same speed. One is 40 kg, one is 80 kg. Who has more KE?",["The 80 kg player","The 40 kg player","Same KE"],"KE = ½mv². Same speed, more mass means more KE."],
+["The same 5 kg loot chest sits on a 10 m roof, then a 30 m roof. Where does it have more PE?",["30 m roof","10 m roof","Same on both"],"PE = mgh. More height means more PE."],
+["Your speed doubles. Your KE becomes…",["4 times bigger","2 times bigger","The same"],"Speed is squared in KE = ½mv², so double speed = 4× the KE."],
+["A ball launched straight up reaches its highest point. Right there, its KE is…",["Lowest (almost zero)","Highest","Equal to its PE"],"At the very top it stops for a moment, so KE is about zero and PE is max."],
+["A ball is dropped. Right before it hits the ground, which energy is greatest?",["Kinetic","Potential","Neither"],"It lost all its height (PE) and is moving fastest, so KE is greatest."],
+["A crate has 200 J of PE on a tower. It falls with no air resistance. Just before landing its KE is…",["200 J","100 J","400 J"],"Energy is not destroyed, it changes form. 200 J of PE becomes 200 J of KE."]];
+function qA(){const hs=sh([1,2,3]),Y={1:140,2:90,3:40},X=[50,170,290],L="ABC",y=hs.map(h=>Y[h]);
+ const pts=`0,${y[0]} 50,${y[0]} 170,${y[1]} 290,${y[2]} 340,${y[2]}`;
+ const svg=`<svg viewBox="0 0 340 180"><polygon points="${pts} 340,180 0,180" fill="#3a1d8c" stroke="#00e1ff" stroke-width="3"/>`+X.map((x,i)=>`<circle cx="${x}" cy="${y[i]}" r="9" fill="#ffe600" stroke="#000" stroke-width="3"/><text x="${x}" y="${y[i]-16}" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">${L[i]}</text>`).join('')+`</svg>`;
+ const k=R(0,2),hi=hs.indexOf(3),lo=hs.indexOf(1);
+ const T=[["Which spot has the MOST potential energy (PE)?",hi,"Higher up = more stored energy."],["Which spot has the LEAST potential energy (PE)?",lo,"Lowest height = least PE."],["You start at rest on the highest spot and slide down with no friction. Where is your KE the biggest?",lo,"Falling turns PE into KE, so you move fastest at the lowest spot."]][k];
+ return{t:'mc',q:T[0],svg,o:["A","B","C"],a:T[1],e:T[2]}}
+function qMC(){const m=P(MC),o=sh(m[1]);return{t:'mc',q:m[0],o,a:o.indexOf(m[1][0]),e:m[2]}}
+function qPE(){const it=P([["loot chest",5],["supply drop",20],["shield potion",2],["player",50],["sniper rifle",4]]),h=P([5,10,15,20,30]),a=it[1]*10*h;
+ return{t:'n',u:'J',q:`A ${it[0]} (${it[1]} kg) is sitting on a ${h} m tower. What is its PE? (g = 10)`,a,e:`PE = m × g × h = ${it[1]} × 10 × ${h} = ${a} J`}}
+function qKE(){const m=P([2,4,6,8,10,20,50]),v=R(2,10),a=m*v*v/2;
+ return{t:'n',u:'J',q:`A ${m} kg ${m>=50?'player':'drone'} zooms along at ${v} m/s. What is its KE?`,a,e:`KE = ½ × m × v² = ½ × ${m} × ${v}² = ½ × ${m} × ${v*v} = ${a} J`}}
+function qRev(){const m=P([2,4,5,10]),h=P([5,10,20]),pe=m*10*h;
+ return{t:'n',u:'m',q:`FINAL CIRCLE: A ${m} kg crate has ${pe} J of PE. How high up is it? (g = 10)`,a:h,e:`h = PE ÷ (m × g) = ${pe} ÷ ${m*10} = ${h} m`}}
+const sg=n=>n<0?'−':'+',ab=Math.abs,fa=a=>a<0?'−'+ab(a):''+a;
+const fi=(b,c)=>(b==1?'':b)+'x '+sg(c)+' '+ab(c);
+const fr=(X,K)=>(X==1?'':X==-1?'−':X)+'x '+sg(K)+' '+ab(K);
+function qD(p){const lv=p<3?1:p<6?2:p<8?3:p<9?4:5;let a,b,c,d=0,e=0,f=0,X,K,ex,st,base;
+ do{a=R(2,9);b=lv==1?1:R(2,6);c=R(1,9);d=0;
+ if(lv>=3){if(Math.random()<.5)a=-R(2,8);if(Math.random()<.5)c=-c;if(a>0&&c>0)c=-c}
+ X=a*b;K=a*c;ex=fa(a)+'('+fi(b,c)+')';base=c;
+ st=`${fa(a)} × ${b==1?'':b}x = ${fa(a*b)}x\n${fa(a)} × (${(c<0?'−':'')+ab(c)}) = ${fa(a*c)}`;
+ if(lv==4){d=R(2,14)*(Math.random()<.5?-1:1);K+=d;base=c+d;ex+=' '+sg(d)+' '+ab(d);st+=`\nThen tack on ${sg(d)}${ab(d)}.`}
+ if(lv==5){d=R(2,6)*(Math.random()<.5?-1:1);e=R(1,4);f=R(1,9)*(Math.random()<.5?-1:1);X+=d*e;K+=d*f;base=a*c+f;ex+=' '+sg(d)+' '+ab(d)+'('+fi(e,f)+')';st+=`\n${fa(d)} × ${e==1?'':e}x = ${fa(d*e)}x\n${fa(d)} × (${(f<0?'−':'')+ab(f)}) = ${fa(d*f)}\nCombine the x terms and the plain numbers.`}
+ }while(X==0||K==0||ab(K)>150);
+ const ans=fr(X,K),seen=new Set([ans]),w=[];
+ for(const [x,k] of [[X,base],[X,-K],[a+b,K],[X,K+2*ab(c)],[X+1,K],[X,K+3]]){const t=fr(x,k);if(!seen.has(t)&&k!==0&&x!==0){seen.add(t);w.push(t);if(w.length==2)break}}
+ const o=sh([ans,...w]);
+ return{t:'mc',q:(lv==5?'FINAL CIRCLE! ':'')+'Crack the code. Simplify: '+ex,o,a:o.indexOf(ans),e:st+'\nAnswer: '+ans}}
+function gen(p){if(MODE=='m')return qD(p);return p<3?qA():p<6?P([qMC,qPE,qMC])():p<9?P([qKE,qPE,qMC,qKE])():qRev()}
+
+let MODE='s',TT=null,VOICE=true,beatT=null,nm='BANKS',DT=0,DI=0,DCB=null;
+try{nm=localStorage.getItem('dz_name')||'BANKS'}catch(e){}
+const DR={s:[
+{t:"INTEL DROP 01: TWO KINDS OF POWER",l:["Yo {n}, up high you're loaded, that's PE,","Stored-up power, waiting to be free.","Moving fast, that's KE,","Motion energy, can't you see!"]},
+{t:"INTEL DROP 02: THE PE FORMULA",l:["Potential's mass times gee times height,","Ten for gee, now do it right.","Heavy and high, the bigger the score,","Measured in Joules, then some more!"]},
+{t:"INTEL DROP 03: THE KE FORMULA",l:["Kinetic's a half, mass, speed squared,","Square the speed, be prepared.","Double your speed, the energy's four,","Speed is the boss, so respect the score!"]},
+{t:"INTEL DROP 04: FINAL CIRCLE",l:["Energy never dies, it just switches form,","Height turns to speed when you fall through the storm.","Two hundred Joules up top on the stand,","Two hundred Joules when you land!"]}],m:[
+{t:"INTEL DROP 01: THE PLAY",l:["Yo {n}, peep the intel, here's the play,","Number outside, hit EVERY term, no delay.","Multiply them one by one,","Both get hit, then you're done!"]},
+{t:"INTEL DROP 02: RUN THE NUMBERS",l:["Four times three x, twelve x, boom,","Four times seven, twenty-eight, zoom.","Add the extra at the end,","Twelve x plus thirty-seven, my friend!"]},
+{t:"INTEL DROP 03: SIGN CHECK",l:["Negative times negative, plus, that's the law,","Negative times positive stays negative, no flaw.","Watch your signs, don't let them slide,","One wrong sign and you can't hide!"]},
+{t:"INTEL DROP 04: FINAL CIRCLE",l:["Two groups in the final ring,","Distribute both, do your thing.","X goes with x, plain with plain,","Combine them up and you reign!"]}]};
+function tone(f,d,t,g){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;v.gain.value=g;o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beat(on){clearInterval(beatT);if(!on||!VOICE)return;let i=0;beatT=setInterval(()=>{const k=i++%8;if(k==0||k==3||k==5)tone(55,.18,'sine',.3);if(k==2||k==6)tone(180,.07,'square',.07);tone(5000,.02,'square',.015)},300)}
+function stopAll(){DT++;beat(false);try{speechSynthesis.cancel()}catch(e){}}
+function drop(i,cb){DI=i;DCB=cb;const d=DR[MODE][i];show(`<h1 class="an" style="font-size:30px;color:var(--c);margin:0 0 8px">📡 ${d.t}</h1>`+d.l.map((l,j)=>`<p class="an" id="ln${j}" style="font-size:22px;opacity:.3;margin:10px 0;transition:.2s">${l.replace('{n}',nm)}</p>`).join('')+`<div class="opts"><button class="b" onclick="dropEnd()">GOT IT ▶</button><button class="b alt" onclick="dropPlay()">🔁 REPLAY</button></div>`);dropPlay()}
+function dropPlay(){stopAll();const d=DR[MODE][DI],tk=++DT;beat(true);let n=0;
+ const go=()=>{if(tk!==DT)return;d.l.forEach((_,j)=>{const e=$('ln'+j);if(e){e.style.opacity=j==n?1:.3;e.style.color=j==n?'#ffe600':'#fff';e.style.transform=j==n?'scale(1.04)':'none'}});
+  if(n>=d.l.length){beat(false);return}
+  let adv=false;const nx=()=>{if(adv||tk!==DT)return;adv=true;n++;setTimeout(go,150)};
+  const txt=d.l[n].replace('{n}',nm).replace(/\bPE\b/g,'P E').replace(/\bKE\b/g,'K E').replace(/\bx\b/g,'ex');
+  if(VOICE&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(txt);u.rate=1.05;u.pitch=.85;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);setTimeout(nx,7000)}else setTimeout(nx,2500)};
+ go()}
+function dropEnd(){stopAll();$('ov').style.display='none';DCB()}
+function hud(){$('pl').textContent=LEFT[S.p];$('sc').textContent=S.score;const h=$('hp');h.style.width=Math.max(0,S.hp)+'%';h.style.background=S.hp>60?'var(--g)':S.hp>30?'var(--y)':'var(--r)'}
+function nextQ(){S.lock=false;if([0,3,6,9].includes(S.p)&&S.dropped!==S.p){S.dropped=S.p;drop([0,3,6,9].indexOf(S.p),nextQ);return}Q=gen(S.p);$('card').className='card';clearInterval(TT);$('tm').style.display='none';$('q').textContent=Q.q+(S.p==9?' (⏱ 35 SECONDS!)':'');if(S.p==9){const t0=Date.now();$('tm').style.display='block';$('tmi').style.width='100%';TT=setInterval(()=>{const f=1-(Date.now()-t0)/35000;$('tmi').style.width=Math.max(0,f*100)+'%';if(f<=0){clearInterval(TT);answer(null)}},100)}$('scene').innerHTML=Q.svg||'';$('fb').innerHTML='';$('nx').style.display='none';
+ const o=$('opts');o.innerHTML='';$('num').style.display=Q.t=='n'?'flex':'none';$('in').value='';
+ if(Q.t=='mc')Q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=()=>answer(i,b);o.appendChild(b)});else{$('un').textContent=Q.u}
+ hud()}
+function lock(){const v=parseFloat($('in').value);if(isNaN(v)){$('fb').textContent='Type a number first.';return}answer(v)}
+function answer(v,btn){if(S.lock)return;S.lock=true;clearInterval(TT);const ok=v===Q.a;const card=$('card');
+ if(Q.t=='mc'){[...$('opts').children].forEach((b,i)=>{if(i==Q.a)b.classList.add('rt');b.classList.add('dis')});if(!ok&&btn)btn.classList.add('wr')}
+ if(ok){S.streak++;const r=RAR[Math.min(3,S.streak-1)],pts=100*Math.min(4,S.streak),el=LEFT[S.p]-LEFT[S.p+1];S.p++;S.score+=pts;beep(660,.1);setTimeout(()=>beep(990,.15),100);card.className='card ok';
+  $('fb').innerHTML=`<span class="loot" style="background:${r[1]}">${r[0]} LOOT +${pts}</span><br><b>${el} players eliminated, ${nm}!</b><br>${Q.e}`;if(S.score>best){best=S.score;try{localStorage.setItem('dz_best',best)}catch(e){}}}
+ else{S.streak=0;S.hp-=34;beep(120,.35,'sawtooth');try{navigator.vibrate(200)}catch(e){}card.className='card bad';$('fb').innerHTML=`<b style="color:var(--r)">${v===null?'TIME’S UP. ':''}STORM DAMAGE −34 HP. Shake it off, ${nm}.</b><br>${Q.t=='n'?'The answer was '+Q.a+' '+Q.u+'.<br>':''}${Q.e}`}
+ hud();const n=$('nx');n.style.display='block';
+ if(S.p>=10){n.textContent='CLAIM THE WIN ▶';n.onclick=()=>end(true)}else if(S.hp<=0){n.textContent='CONTINUE ▶';n.onclick=()=>end(false)}else{n.textContent='NEXT ▶';n.onclick=nextQ}}
+function show(h){$('ovc').innerHTML=h;$('ov').style.display='flex'}
+const RANKS=[["BOT",0],["ROOKIE",200],["SWEAT",600],["PRO",1200],["ELITE",2500],["CHAMPION",5000]];
+const FM={m:'a(b + c) = ab + ac<br>Multiply the outside number by EVERY term inside.<br>neg × neg = pos &nbsp;|&nbsp; neg × pos = neg<br>Then combine plain numbers.<br>Ex: 4(3x + 7) + 9 = 12x + 28 + 9 = 12x + 37',s:'PE (stored) = m × g × h &nbsp;(g = 10)<br>KE (motion) = ½ × m × v²<br>m = mass (kg), h = height (m), v = speed (m/s)<br>Energy is measured in Joules (J)'};
+let HUB={xp:0,lb:{m:[],s:[]}};try{HUB=JSON.parse(localStorage.getItem('dz_hub'))||HUB}catch(e){}
+const rk=x=>{let i=0;RANKS.forEach((r,j)=>{if(x>=r[1])i=j});return i};
+const lbH=m=>HUB.lb[m].length?HUB.lb[m].map((x,i)=>`${i+1}. ${x.n} — ${x.s}`).join('<br>'):'No scores yet. Be the first.';
+function hub(){const r=rk(HUB.xp),nx=RANKS[r+1];
+ show(`<h1 class="an" style="font-size:38px;color:var(--y);margin:0">DROP ZONE</h1>
+<p class="an" style="font-size:22px;margin:4px 0">RANK: <span class="cy">${RANKS[r][0]}</span> · ${HUB.xp} XP${nx?` <small>(${nx[1]-HUB.xp} to ${nx[0]})</small>`:''}</p>
+<input class="cs" id="nmi" placeholder="ENTER YOUR GAMERTAG" maxlength="14" value="${nm}">
+<div class="opts"><button class="b" onclick="start('m')">🧮 MATH MISSION: DISTRIBUTE</button><button class="b alt" onclick="start('s')">⚡ SCIENCE MISSION: ENERGY</button></div>
+<p style="font-size:13px"><b class="hl">MATH TOP 5</b><br>${lbH('m')}</p><p style="font-size:13px"><b class="cy">SCIENCE TOP 5</b><br>${lbH('s')}</p>
+<p style="font-size:12px;opacity:.7">10 questions, 4 rap intel drops, and a timed boss round. Scores save on this device. Fan game, not affiliated with Epic Games.</p>`)}
+function end(w){clearInterval(TT);stopAll();const old=rk(HUB.xp),gain=Math.round(S.score/2)+(w?150:0);HUB.xp+=gain;const l=HUB.lb[MODE];l.push({n:nm,s:S.score});l.sort((a,b)=>b.s-a.s);HUB.lb[MODE]=l.slice(0,5);try{localStorage.setItem('dz_hub',JSON.stringify(HUB))}catch(e){}const nr=rk(HUB.xp);
+ show(`<h1 class="an" style="font-size:38px;margin:0;color:${w?'var(--y)':'var(--r)'}">${w?'#1 VICTORY, '+nm+'!':'ELIMINATED'}</h1><p>${w?'You outsmarted all 100 players.':'The storm got you at '+LEFT[S.p]+' players left. Run it back, '+nm+'.'}</p>
+<p>SCORE <span class="hl">${S.score}</span> · BEST <span class="cy">${HUB.lb[MODE][0].s}</span><br>+${gain} XP · RANK <span class="hl">${RANKS[nr][0]}</span>${nr>old?' 🔥 RANK UP!':''}</p><p style="font-size:13px"><b>TOP 5</b><br>${lbH(MODE)}</p>
+<div class="opts"><button class="b" onclick="start(MODE)">RUN IT BACK ▶</button><button class="b alt" onclick="hub()">HUB</button></div>`)}
+function start(m){MODE=m;const i=$('nmi');if(i){nm=(i.value||'BANKS').trim().toUpperCase().slice(0,14);try{localStorage.setItem('dz_name',nm)}catch(e){}}
+ $('sub').textContent=nm+' // '+RANKS[rk(HUB.xp)][0]+' // '+(m=='m'?'DISTRIBUTIVE PROPERTY':'ENERGY');$('fm').innerHTML=FM[m];stopAll();S={dropped:-1,hp:100,p:0,streak:0,score:0,lock:false};$('ov').style.display='none';nextQ()}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&$('ov').style.display=='none'&&Q&&Q.t=='n'&&!S.lock)lock()});
+hub();
+</script></body></html>
